@@ -154,10 +154,10 @@ const Feedback: React.FC<FeedbackProps> = ({ lastGuess, onNext, primeMinister, o
           <button
             onClick={() => onShowCareerTree(primeMinister)}
             className="w-full px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold rounded-md sm:rounded-lg transition-colors shadow focus:outline-none focus:ring-2 focus:ring-amber-500/50 flex items-center justify-center gap-1 text-[11px] sm:text-xs md:text-sm"
-            aria-label={`Show career tree for ${primeMinister.name}`}
+            aria-label={`${t('career.careerTreeBtn')}: ${primeMinister.name}`}
           >
             <Crown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-950 flex-shrink-0" />
-            <span className="truncate">Career Tree</span>
+            <span className="truncate">{t('career.careerTreeBtn')}</span>
           </button>
         )}
         <button

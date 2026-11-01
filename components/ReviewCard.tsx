@@ -90,10 +90,10 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ primeMinister, onLearnMore, onS
               onShowCareerTree?.(primeMinister);
             }}
             className="flex-1 py-1 sm:py-1.5 px-2 bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/40 hover:border-amber-400 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm"
-            title={`View career tree and key roles for ${name}`}
+            title={`${t('career.careerBtn')}: ${name}`}
           >
             <Crown className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-            <span className="truncate">Career</span>
+            <span className="truncate">{t('career.careerBtn')}</span>
           </button>
         </div>
       </div>

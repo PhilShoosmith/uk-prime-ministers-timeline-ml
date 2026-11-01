@@ -178,10 +178,10 @@ const PrimeMinisterCard: React.FC<PrimeMinisterCardProps> = ({
                     onShowCareerTree(primeMinister);
                   }}
                   className={`px-2 py-0.5 bg-gradient-to-r from-amber-600/20 to-yellow-600/20 hover:from-amber-600/40 hover:to-yellow-600/40 text-amber-300 border border-amber-500/40 hover:border-amber-400 rounded-full ${compact ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-semibold flex items-center gap-1 transition-all shadow-sm`}
-                  title={`View career tree and key roles for ${name}`}
+                  title={`${t('career.careerTreeBtn')}: ${name}`}
                 >
                   <Crown className="w-2.5 h-2.5 text-amber-400" />
-                  <span>Career Tree</span>
+                  <span>{t('career.careerTreeBtn')}</span>
                 </button>
               )}
             </div>
