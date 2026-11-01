@@ -2,6 +2,13 @@ import React from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { Crown, GraduationCap, Milestone, Calendar, BookOpen, ExternalLink } from 'lucide-react';
 import { DetailedPMContent, GroundingSource } from '../services/detailedInfoService';
+import { 
+  getLocalizedSourceCategory, 
+  getLocalizedEraName, 
+  getLocalizedYearsToNo10, 
+  getLocalizedPriorOffice, 
+  getLocalizedSchool 
+} from '../services/careerLocalizationService';
 
 interface RAGModalProps {
   isOpen: boolean;
@@ -23,7 +30,7 @@ const getPartyBadgeStyle = (party?: string): string => {
 };
 
 const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources = [], onClose, onOpenCareerTree }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   if (!isOpen) return null;
 
@@ -66,10 +73,10 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                   </span>
                   <span className="text-xs text-amber-300 font-mono flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-amber-400" />
-                    {detailed.termStart} – {detailed.termEnd ?? 'Present'}
+                    {detailed.termStart} – {detailed.termEnd ?? t('pmCard.present')}
                   </span>
-                  <span className="text-xs text-slate-400 border border-slate-700 px-2 py-0.5 rounded-md">
-                    {detailed.eraName}
+                  <span className="text-xs text-slate-300 font-medium border border-slate-700 bg-slate-900/60 px-2 py-0.5 rounded-md">
+                    {getLocalizedEraName(detailed.eraName, language)}
                   </span>
                 </div>
               )}
@@ -98,27 +105,29 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-slate-900/60 border border-slate-700/60 rounded-xl text-xs">
                   {detailed.milestones.firstElectedYear && (
                     <div>
-                      <span className="text-slate-400 block font-medium">First Elected</span>
+                      <span className="text-slate-400 block font-medium">{t('rag.metricFirstElected')}</span>
                       <span className="text-white font-semibold font-mono text-sm">{detailed.milestones.firstElectedYear}</span>
                     </div>
                   )}
                   {detailed.milestones.firstCabinetYear && (
                     <div>
-                      <span className="text-slate-400 block font-medium">Cabinet Debut</span>
+                      <span className="text-slate-400 block font-medium">{t('rag.metricCabinetDebut')}</span>
                       <span className="text-white font-semibold font-mono text-sm">{detailed.milestones.firstCabinetYear}</span>
                     </div>
                   )}
                   {detailed.milestones.yearsToNo10 && (
                     <div>
-                      <span className="text-slate-400 block font-medium">Road to No. 10</span>
-                      <span className="text-white font-semibold font-mono text-sm">{detailed.milestones.yearsToNo10}</span>
+                      <span className="text-slate-400 block font-medium">{t('rag.metricRoadToNo10')}</span>
+                      <span className="text-white font-semibold font-mono text-sm">
+                        {getLocalizedYearsToNo10(detailed.milestones.yearsToNo10, language)}
+                      </span>
                     </div>
                   )}
                   {detailed.milestones.highestPriorOffice && (
                     <div>
-                      <span className="text-slate-400 block font-medium">Prior Office</span>
-                      <span className="text-white font-semibold truncate block" title={detailed.milestones.highestPriorOffice}>
-                        {detailed.milestones.highestPriorOffice}
+                      <span className="text-slate-400 block font-medium">{t('rag.metricPriorOffice')}</span>
+                      <span className="text-white font-semibold truncate block" title={getLocalizedPriorOffice(detailed.milestones.highestPriorOffice, language)}>
+                        {getLocalizedPriorOffice(detailed.milestones.highestPriorOffice, language)}
                       </span>
                     </div>
                   )}
@@ -130,9 +139,13 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                 <div className="flex items-start gap-2.5 p-3 bg-slate-900/40 border border-slate-800 rounded-xl text-xs text-slate-300">
                   <GraduationCap className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <span className="font-semibold text-purple-300">Education & Background:</span>
+                    <span className="font-semibold text-purple-300">{t('rag.educationBackground')}</span>
                     <p>
-                      {[detailed.education.school, detailed.education.higherEducation, detailed.education.qualifications]
+                      {[
+                        getLocalizedSchool(detailed.education.school, language), 
+                        getLocalizedSchool(detailed.education.higherEducation, language), 
+                        getLocalizedSchool(detailed.education.qualifications, language)
+                      ]
                         .filter(Boolean)
                         .filter(s => s !== 'None')
                         .join(' • ')}
@@ -156,7 +169,7 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wide">
                       <Milestone className="w-4 h-4" />
-                      Key Career Milestones
+                      {t('rag.careerMilestones')}
                     </h3>
                     {onOpenCareerTree && (
                       <button
@@ -165,7 +178,7 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                         className="px-2.5 py-1 bg-gradient-to-r from-amber-600/30 to-yellow-600/30 hover:from-amber-600/50 hover:to-yellow-600/50 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
                       >
                         <Crown className="w-3 h-3 text-amber-400" />
-                        Full Career Tree &rarr;
+                        {t('rag.fullCareerTreeBtn')}
                       </button>
                     )}
                   </div>
@@ -191,13 +204,13 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <h3 className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2 uppercase tracking-wider">
                       <BookOpen className="w-4 h-4 text-blue-400" />
-                      <span>{t('rag.sources') || 'Sources of Information'}</span>
+                      <span>{t('rag.sourcesTitle')}</span>
                       <span className="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-slate-700/70 text-blue-300 border border-slate-600">
-                        {allSources.length} sources
+                        {t('rag.sourceCount').replace('{count}', String(allSources.length))}
                       </span>
                     </h3>
                     <span className="text-[11px] text-slate-400 hidden sm:inline">
-                      Official archives & verified historical records
+                      {t('rag.sourcesArchiveNote')}
                     </span>
                   </div>
 
@@ -220,7 +233,7 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 hover:bg-slate-750/70 border border-slate-700/70 hover:border-blue-500/60 hover:shadow-md transition-all text-xs group"
-                          title={`Open ${source.title} in a new tab`}
+                          title={t('rag.openTab').replace('{title}', source.title)}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/30 flex items-center justify-center flex-shrink-0 font-mono text-xs font-bold group-hover:bg-blue-500/20 transition-colors">
@@ -231,7 +244,7 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
                                 {source.title}
                               </span>
                               <span className="text-[11px] text-slate-400 block truncate">
-                                {category}
+                                {getLocalizedSourceCategory(category, language)}
                               </span>
                             </div>
                           </div>
@@ -260,7 +273,7 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
               className="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold rounded-lg hover:from-amber-400 hover:to-yellow-400 transition-all text-xs sm:text-sm flex items-center gap-1.5 shadow-md"
             >
               <Crown className="w-4 h-4" />
-              View Complete Career Tree
+              {t('rag.viewCompleteTree')}
             </button>
           ) : <div />}
           <button
@@ -275,5 +288,4 @@ const RAGModal: React.FC<RAGModalProps> = ({ isOpen, isLoading, content, sources
     </div>
   );
 };
-
 export default RAGModal;

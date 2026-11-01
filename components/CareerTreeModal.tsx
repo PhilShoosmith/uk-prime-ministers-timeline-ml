@@ -20,6 +20,12 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { translations } from '../translations';
+import { 
+  getLocalizedCareerData, 
+  getLocalizedTenureHighlights, 
+  getLocalizedPMName 
+} from '../services/careerLocalizationService';
 
 interface CareerTreeModalProps {
   primeMinister: PrimeMinister | null;
@@ -109,9 +115,9 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
   onClose
 }) => {
   const [filter, setFilter] = useState<FilterCategory>('all');
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
-  const careerData = useMemo(() => {
+  const rawCareerData = useMemo(() => {
     if (!primeMinister) return null;
     return pmCareerTrees[primeMinister.id] || {
       pmId: primeMinister.id,
@@ -140,6 +146,11 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
     };
   }, [primeMinister]);
 
+  const careerData = useMemo(() => {
+    if (!rawCareerData) return null;
+    return getLocalizedCareerData(rawCareerData, language);
+  }, [rawCareerData, language]);
+
   const filteredNodes = useMemo(() => {
     if (!careerData) return [];
     if (filter === 'all') return careerData.nodes;
@@ -149,10 +160,15 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
     return careerData.nodes;
   }, [careerData, filter]);
 
-  const tenureHighlights = useMemo(() => {
+  const rawTenureHighlights = useMemo(() => {
     if (!primeMinister) return null;
     return tenureHighlightsData[primeMinister.id] || null;
   }, [primeMinister]);
+
+  const tenureHighlights = useMemo(() => {
+    if (!rawTenureHighlights) return null;
+    return getLocalizedTenureHighlights(rawTenureHighlights, language);
+  }, [rawTenureHighlights, language]);
 
   if (!isOpen || !primeMinister || !careerData) return null;
 
@@ -184,13 +200,13 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
             {primeMinister.imageUrl ? (
               <img 
                 src={primeMinister.imageUrl} 
-                alt={primeMinister.name}
+                alt={getLocalizedPMName(primeMinister.name, language)}
                 className="w-16 h-20 sm:w-24 sm:h-28 object-cover rounded-xl shadow-lg border-2 border-slate-600 flex-shrink-0"
                 loading="lazy"
               />
             ) : (
               <div className="w-16 h-20 sm:w-24 sm:h-28 bg-slate-800 border-2 border-slate-700 rounded-xl flex items-center justify-center text-slate-400 text-xs text-center p-2 flex-shrink-0">
-                No portrait
+                {t('career.noPortrait')}
               </div>
             )}
 
@@ -212,7 +228,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
 
               {/* PM Name */}
               <h2 id="career-tree-title" className="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-tight truncate">
-                {primeMinister.name}
+                {getLocalizedPMName(primeMinister.name, language)}
               </h2>
 
               {/* Line below PM Name */}
@@ -221,7 +237,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
               {/* Line below subtitle */}
               <p className="text-xs sm:text-sm text-slate-400 flex items-center gap-1.5">
                 <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 inline flex-shrink-0" />
-                <span className="text-amber-200/90 font-medium truncate">Career Tree & Key Roles</span>
+                <span className="text-amber-200/90 font-medium truncate">{t('career.subtitle')}</span>
               </p>
             </div>
           </div>
@@ -230,7 +246,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t border-slate-700/60">
             <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700/50">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" /> School
+                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" /> {t('career.school')}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5 truncate" title={careerData.educationSummary.school}>
                 {careerData.educationSummary.school}
@@ -239,7 +255,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
 
             <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700/50">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" /> Higher Education
+                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" /> {t('career.higherEducation')}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5 truncate" title={careerData.educationSummary.higherEducation}>
                 {careerData.educationSummary.higherEducation}
@@ -248,19 +264,21 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
 
             <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700/50">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                <Landmark className="w-3.5 h-3.5 text-blue-400" /> First Elected
+                <Landmark className="w-3.5 h-3.5 text-blue-400" /> {t('career.firstElected')}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5">
-                {careerData.milestones.firstElectedYear ? `Year ${careerData.milestones.firstElectedYear}` : 'N/A'}
+                {careerData.milestones.firstElectedYear 
+                  ? t('career.year').replace('{year}', String(careerData.milestones.firstElectedYear)) 
+                  : t('career.notApplicable')}
               </p>
             </div>
 
             <div className="bg-slate-800/80 rounded-lg p-2.5 border border-slate-700/50">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                <Award className="w-3.5 h-3.5 text-rose-400" /> Prior Office
+                <Award className="w-3.5 h-3.5 text-rose-400" /> {t('career.priorOffice')}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5 truncate" title={careerData.milestones.highestPriorOffice}>
-                {careerData.milestones.highestPriorOffice || 'Backbencher'}
+                {careerData.milestones.highestPriorOffice || t('career.backbencher')}
               </p>
             </div>
           </div>
@@ -269,7 +287,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
         {/* Filter Bar */}
         <div className="px-4 sm:px-6 py-2.5 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2 flex-shrink-0">
           <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-            <span className="text-xs text-slate-400 mr-1 hidden sm:inline">Filter:</span>
+            <span className="text-xs text-slate-400 mr-1 hidden sm:inline">{t('career.filterLabel')}</span>
             <button
               onClick={() => setFilter('all')}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
@@ -278,7 +296,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
-              All Stages ({careerData.nodes.length})
+              {t('career.allStages').replace('{count}', String(careerData.nodes.length))}
             </button>
             <button
               onClick={() => setFilter('education')}
@@ -288,7 +306,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
-              <GraduationCap className="w-3.5 h-3.5" /> Education
+              <GraduationCap className="w-3.5 h-3.5" /> {t('career.filterEducation')}
             </button>
             <button
               onClick={() => setFilter('cabinet')}
@@ -298,7 +316,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
-              <Scale className="w-3.5 h-3.5" /> Cabinet & Offices
+              <Scale className="w-3.5 h-3.5" /> {t('career.filterCabinet')}
             </button>
             <button
               onClick={() => setFilter('pm')}
@@ -308,12 +326,12 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
-              <Crown className="w-3.5 h-3.5" /> Prime Minister
+              <Crown className="w-3.5 h-3.5" /> {t('career.filterPM')}
             </button>
           </div>
 
           <span className="text-xs text-slate-500 italic hidden sm:block">
-            Chronological progression to No. 10
+            {t('career.progressionSubtitle')}
           </span>
         </div>
 
@@ -339,7 +357,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 mb-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${config.badgeClass}`}>
-                          {config.label}
+                          {t(`career.cat.${node.category}` as keyof typeof translations['en'])}
                         </span>
                         {node.institutionOrDept && (
                           <span className="text-xs font-medium text-slate-400 flex items-center gap-1">
@@ -376,7 +394,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                 <div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/10 border border-amber-400/40 text-amber-300 shadow-sm mb-2">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Tenure Highlights</span>
+                    <span>{t('career.tenureHighlights')}</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-amber-400 tracking-tight">
                     {t('career.tenureHighlights')}
@@ -388,7 +406,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
 
                 <div className="text-xs font-mono text-amber-300/80 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-lg flex items-center gap-2 self-start sm:self-auto shadow-sm">
                   <Crown className="w-3.5 h-3.5 text-amber-400" />
-                  <span>10 Downing Street</span>
+                  <span>{t('career.no10DowningStreet')}</span>
                 </div>
               </div>
 
@@ -409,7 +427,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                           {item.yearOrSpan || `Point ${idx + 1}`}
                         </span>
                         <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                          Key Milestone
+                          {t('career.keyMilestone')}
                         </span>
                       </div>
                       <h5 className="text-sm sm:text-base font-bold text-white group-hover:text-yellow-200 transition-colors">
@@ -429,7 +447,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                   <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]"></span>
                   <span>{t('career.contemporariesInPower')}</span>
                   <span className="text-xs font-normal text-slate-400 normal-case hidden sm:inline">
-                    — UK Monarchs, US Presidents &amp; French Rulers during tenure
+                    {t('career.contemporariesDesc')}
                   </span>
                 </h4>
 
@@ -440,7 +458,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-400/90 shadow-md flex-shrink-0 bg-slate-900">
                         <img 
                           src={ukMonarchsImg} 
-                          alt="UK Monarchs" 
+                          alt={t('career.ukMonarchs')} 
                           className="w-full h-full object-cover" 
                         />
                       </div>
@@ -449,7 +467,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                           <span>🇬🇧</span>
                           <span>{t('career.ukMonarchs')}</span>
                         </h5>
-                        <span className="text-[11px] text-slate-400">On the British Throne</span>
+                        <span className="text-[11px] text-slate-400">{t('career.onBritishThrone')}</span>
                       </div>
                     </div>
 
@@ -480,7 +498,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-blue-400/90 shadow-md flex-shrink-0 bg-slate-900">
                         <img 
                           src={usPresidentsImg} 
-                          alt="US Presidents" 
+                          alt={t('career.usPresidents')} 
                           className="w-full h-full object-cover" 
                         />
                       </div>
@@ -489,7 +507,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                           <span>🇺🇸</span>
                           <span>{t('career.usPresidents')}</span>
                         </h5>
-                        <span className="text-[11px] text-slate-400">In the White House</span>
+                        <span className="text-[11px] text-slate-400">{t('career.inWhiteHouse')}</span>
                       </div>
                     </div>
 
@@ -520,7 +538,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-indigo-400/90 shadow-md flex-shrink-0 bg-slate-900">
                         <img 
                           src={frenchRulersImg} 
-                          alt="French Rulers" 
+                          alt={t('career.frenchRulers')} 
                           className="w-full h-full object-cover" 
                         />
                       </div>
@@ -529,7 +547,7 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
                           <span>🇫🇷</span>
                           <span>{t('career.frenchRulers')}</span>
                         </h5>
-                        <span className="text-[11px] text-slate-400">State Leadership</span>
+                        <span className="text-[11px] text-slate-400">{t('career.stateLeadership')}</span>
                       </div>
                     </div>
 
@@ -562,14 +580,15 @@ export const CareerTreeModal: React.FC<CareerTreeModalProps> = ({
         {/* Footer */}
         <footer className="p-3 sm:p-4 bg-slate-950/80 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400 flex-shrink-0">
           <div className="flex items-center gap-1.5 text-slate-400">
-            <span>Career Tree of</span>
-            <span className="font-semibold text-slate-200">{primeMinister.name}</span>
+            <span className="font-semibold text-slate-200">
+              {t('career.careerTreeOf').replace('{name}', getLocalizedPMName(primeMinister.name, language))}
+            </span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-medium transition-colors"
           >
-            Done
+            {t('career.done')}
           </button>
         </footer>
       </div>
